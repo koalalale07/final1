@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de pedidos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #222;
+    }
+    .contenedor {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 28px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.08);
+    }
+    h1 { margin-top: 0; text-align: center; color: #243b63; }
+    label { display: block; margin: 15px 0 6px; font-weight: bold; }
+    input {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cbd2dc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 13px;
+      border: 0;
+      border-radius: 6px;
+      background: #2457a7;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #193f7c; }
+    #resultado {
+      display: none;
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 8px;
+      background: #edf5ff;
+      line-height: 1.7;
+    }
+    #mensaje { margin-top: 14px; color: #b42318; }
+    .fila { display: flex; justify-content: space-between; gap: 16px; }
+    .total { font-size: 1.15rem; font-weight: bold; color: #174b2b; }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <h1>Registro de pedidos</h1>
+
+    <form id="formularioPedido">
+      <label for="cliente">Nombre del cliente</label>
+      <input type="text" id="cliente" placeholder="Ingrese el nombre del cliente">
+
+      <label for="producto">Producto</label>
+      <input type="text" id="producto" placeholder="Ingrese el producto">
+
+      <label for="cantidad">Cantidad</label>
+      <input type="number" id="cantidad" min="1" step="1" placeholder="Ej. 2">
+
+      <label for="precio">Precio unitario (S/)</label>
+      <input type="number" id="precio" min="0.01" step="0.01" placeholder="Ej. 25.50">
+
+      <button type="submit">Registrar pedido</button>
+    </form>
+
+    <p id="mensaje" role="alert"></p>
+    <section id="resultado" aria-live="polite">
+      <h2>Resumen del pedido</h2>
+      <div id="detalle"></div>
+    </section>
+  </main>
+
+  <script>
+    // Constantes: tasas y límites utilizados en el cálculo.
+    const TASA_IGV = 0.18;
+    const TASA_DESCUENTO = 0.10;
+    const MONTO_MINIMO_DESCUENTO = 200;
+
+    // Referencias a los elementos del formulario.
+    const formulario = document.getElementById("formularioPedido");
+    const mensaje = document.getElementById("mensaje");
+    const resultado = document.getElementById("resultado");
+    const detalle = document.getElementById("detalle");
+
+    // Formatea los importes en soles peruanos.
+    function formatoSoles(valor) {
+      return new Intl.NumberFormat("es-PE", {
+        style: "currency",
+        currency: "PEN"
+      }).format(valor);
+    }
+
+    // Calcula los importes del pedido.
+    function calcularPedido(nombreCliente, nombreProducto, cantidad, precioUnitario) {
+      const subtotal = cantidad * precioUnitario;
+      const igv = subtotal * TASA_IGV;
+      const totalAntesDescuento = subtotal + igv;
+
+      let descuento = 0;
+      if (totalAntesDescuento > MONTO_MINIMO_DESCUENTO) {
+        descuento = totalAntesDescuento * TASA_DESCUENTO;
+      } else {
+        descuento = 0;
+      }
+
+      const total = totalAntesDescuento - descuento;
+
+      return {
+        cliente: nombreCliente,
+        producto: nombreProducto,
+        cantidad: cantidad,
+        precioUnitario: Number(precioUnitario.toFixed(2)),
+        subtotal: Number(subtotal.toFixed(2)),
+        igv: Number(igv.toFixed(2)),
+        descuento: Number(descuento.toFixed(2)),
+        total: Number(total.toFixed(2))
+      };
+    }
+
+    // Muestra el pedido en la página.
+    function mostrarPedido(pedido) {
+      detalle.innerHTML = `
+        <div class="fila"><span>Cliente:</span><strong>${escaparHTML(pedido.cliente)}</strong></div>
+        <div class="fila"><span>Producto:</span><strong>${escaparHTML(pedido.producto)}</strong></div>
+        <div class="fila"><span>Cantidad:</span><strong>${pedido.cantidad}</strong></div>
+        <div class="fila"><span>Precio unitario:</span><strong>${formatoSoles(pedido.precioUnitario)}</strong></div>
+        <hr>
+        <div class="fila"><span>Subtotal:</span><strong>${formatoSoles(pedido.subtotal)}</strong></div>
+        <div class="fila"><span>IGV (18%):</span><strong>${formatoSoles(pedido.igv)}</strong></div>
+        <div class="fila"><span>Descuento:</span><strong>${formatoSoles(pedido.descuento)}</strong></div>
+        <div class="fila total"><span>Total:</span><strong>${formatoSoles(pedido.total)}</strong></div>
+      `;
+      resultado.style.display = "block";
+    }
+
+    // Evita insertar texto del usuario como HTML.
+    function escaparHTML(texto) {
+      return texto.replace(/[&<>"']/g, function(caracter) {
+        const entidades = {
+          "&": "&amp;", "<": "&lt;", ">": "&gt;",
+          '"': "&quot;", "'": "&#039;"
+        };
+        return entidades[caracter];
+      });
+    }
+
+    formulario.addEventListener("submit", function(evento) {
+      evento.preventDefault();
+      mensaje.textContent = "";
+      resultado.style.display = "none";
+
+      try {
+        const cliente = document.getElementById("cliente").value.trim();
+        const producto = document.getElementById("producto").value.trim();
+        const cantidadTexto = document.getElementById("cantidad").value.trim();
+        const precioTexto = document.getElementById("precio").value.trim();
+
+        // Validar que ningún campo esté vacío.
+        if (!cliente || !producto || !cantidadTexto || !precioTexto) {
+          throw new Error("Todos los campos son obligatorios.");
+        }
+
+        const cantidad = Number(cantidadTexto);
+        const precio = Number(precioTexto);
+
+        // Validar que cantidad y precio sean mayores que cero.
+        if (!Number.isFinite(cantidad) || cantidad <= 0) {
+          throw new Error("La cantidad debe ser un número mayor que 0.");
+        } else if (!Number.isInteger(cantidad)) {
+          throw new Error("La cantidad debe ser un número entero.");
+        }
+
+        if (!Number.isFinite(precio) || precio <= 0) {
+          throw new Error("El precio unitario debe ser un número mayor que 0.");
+        }
+
+        const pedido = calcularPedido(cliente, producto, cantidad, precio);
+
+        mostrarPedido(pedido);
+
+        // Mostrar el pedido como objeto JSON en la consola.
+        console.log("Pedido registrado (JSON):", JSON.stringify(pedido, null, 2));
+      } catch (error) {
+        mensaje.textContent = "Error: " + error.message;
+        console.error("No se pudo registrar el pedido:", error);
+      }
+    });
+  </script>
+</body>
+</html>
