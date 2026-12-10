@@ -1,5 +1,4 @@
 
-/* CONFIGURACIÓN GENERAL */
 * {
     box-sizing: border-box;
 }
@@ -12,7 +11,6 @@ body {
     color: #222;
 }
 
-/* CONTENEDOR PRINCIPAL */
 .contenedor {
     max-width: 900px;
     margin: 0 auto;
@@ -22,21 +20,18 @@ body {
     box-shadow: 0 4px 18px rgba(0,0,0,0.08);
 }
 
-/* TÍTULO */
 h1 {
     margin-top: 0;
     text-align: center;
     color: #243b63;
 }
 
-/* FORMULARIO */
 form {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px;
 }
 
-/* SECCIONES */
 .seccion {
     padding: 20px;
     background: #f8faff;
@@ -50,14 +45,12 @@ form {
     font-size: 19px;
 }
 
-/* ETIQUETAS */
 label {
     display: block;
     margin: 15px 0 6px;
     font-weight: bold;
 }
 
-/* CAMPOS DE TEXTO */
 input {
     width: 100%;
     padding: 11px;
@@ -71,7 +64,6 @@ input:focus {
     border-color: #2457a7;
 }
 
-/* BOTÓN */
 button {
     grid-column: 1 / -1;
     width: 100%;
@@ -89,13 +81,11 @@ button:hover {
     background: #193f7c;
 }
 
-/* MENSAJE DE ERROR */
 #mensaje {
     margin-top: 14px;
     color: #b42318;
 }
 
-/* RESULTADO */
 .resultado {
     display: none;
     margin-top: 24px;
@@ -105,21 +95,18 @@ button:hover {
     line-height: 1.7;
 }
 
-/* FILAS DEL RESULTADO */
 .fila {
     display: flex;
     justify-content: space-between;
     gap: 16px;
 }
 
-/* TOTAL */
 .total {
     color: #174b2b;
     font-size: 1.15rem;
     font-weight: bold;
 }
 
-/* DISEÑO PARA CELULARES */
 @media (max-width: 650px) {
 
     form {
