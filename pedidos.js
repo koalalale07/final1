@@ -1,26 +1,11 @@
-
-// ======================================
-// 1. CONSTANTES
-// ======================================
-
 const TASA_IGV = 0.18;
 const TASA_DESCUENTO = 0.10;
 const MONTO_MINIMO_DESCUENTO = 200;
-
-
-// ======================================
-// 2. ELEMENTOS DEL HTML
-// ======================================
 
 const formulario = document.getElementById("formularioPedido");
 const mensaje = document.getElementById("mensaje");
 const resultado = document.getElementById("resultado");
 const detalle = document.getElementById("detalle");
-
-
-// ======================================
-// 3. FUNCIÓN PARA FORMATEAR SOLES
-// ======================================
 
 function formatoSoles(valor) {
 
@@ -31,26 +16,16 @@ function formatoSoles(valor) {
 
 }
 
-
-// ======================================
-// 4. FUNCIÓN PARA CALCULAR EL PEDIDO
-// ======================================
-
 function calcularPedido(cliente, producto, cantidad, precioUnitario) {
 
-    // Calcular subtotal
     const subtotal = cantidad * precioUnitario;
 
-    // Calcular IGV
     const igv = subtotal * TASA_IGV;
 
-    // Calcular total antes del descuento
     const totalAntesDescuento = subtotal + igv;
 
-    // Variable para el descuento
     let descuento = 0;
 
-    // Aplicar descuento del 10%
     if (totalAntesDescuento > MONTO_MINIMO_DESCUENTO) {
 
         descuento = totalAntesDescuento * TASA_DESCUENTO;
@@ -61,10 +36,8 @@ function calcularPedido(cliente, producto, cantidad, precioUnitario) {
 
     }
 
-    // Calcular total final
     const total = totalAntesDescuento - descuento;
 
-    // Retornar los datos como objeto
     return {
 
         cliente: cliente,
@@ -79,11 +52,6 @@ function calcularPedido(cliente, producto, cantidad, precioUnitario) {
     };
 
 }
-
-
-// ======================================
-// 5. FUNCIÓN PARA EVITAR HTML INSEGURO
-// ======================================
 
 function escaparHTML(texto) {
 
@@ -102,11 +70,6 @@ function escaparHTML(texto) {
     });
 
 }
-
-
-// ======================================
-// 6. FUNCIÓN PARA MOSTRAR RESULTADOS
-// ======================================
 
 function mostrarPedido(pedido) {
 
@@ -160,11 +123,6 @@ function mostrarPedido(pedido) {
 
 }
 
-
-// ======================================
-// 7. EVENTO PARA REGISTRAR EL PEDIDO
-// ======================================
-
 formulario.addEventListener("submit", function(evento) {
 
     evento.preventDefault();
@@ -174,7 +132,6 @@ formulario.addEventListener("submit", function(evento) {
 
     try {
 
-        // Obtener los datos del formulario
         const cliente = document.getElementById("cliente").value.trim();
 
         const producto = document.getElementById("producto").value.trim();
@@ -183,28 +140,17 @@ formulario.addEventListener("submit", function(evento) {
 
         const precioTexto = document.getElementById("precio").value.trim();
 
-
-        // ======================================
-        // 8. VALIDAR CAMPOS VACÍOS
-        // ======================================
-
-        if (!cliente || !producto || !cantidadTexto || !precioTexto) {
+if (!cliente || !producto || !cantidadTexto || !precioTexto) {
 
             throw new Error("Todos los campos son obligatorios.");
 
         }
 
 
-        // Convertir los valores a números
         const cantidad = Number(cantidadTexto);
         const precio = Number(precioTexto);
 
-
-        // ======================================
-        // 9. VALIDAR CANTIDAD
-        // ======================================
-
-        if (!Number.isFinite(cantidad) || cantidad <= 0) {
+if (!Number.isFinite(cantidad) || cantidad <= 0) {
 
             throw new Error("La cantidad debe ser mayor que 0.");
 
@@ -214,49 +160,28 @@ formulario.addEventListener("submit", function(evento) {
 
         }
 
-
-        // ======================================
-        // 10. VALIDAR PRECIO
-        // ======================================
-
-        if (!Number.isFinite(precio) || precio <= 0) {
+if (!Number.isFinite(precio) || precio <= 0) {
 
             throw new Error("El precio unitario debe ser mayor que 0.");
 
         }
-
-
-        // ======================================
-        // 11. CALCULAR EL PEDIDO
-        // ======================================
-
-        const pedido = calcularPedido(
+const pedido = calcularPedido(
             cliente,
             producto,
             cantidad,
             precio
         );
 
-
-        // ======================================
-        // 12. MOSTRAR RESULTADO EN PANTALLA
-        // ======================================
-
-        mostrarPedido(pedido);
+mostrarPedido(pedido);
 
 
-        // ======================================
-        // 13. MOSTRAR JSON EN CONSOLA
-        // ======================================
-
-        console.log("Pedido registrado (JSON):");
+   console.log("Pedido registrado (JSON):");
 
         console.log(JSON.stringify(pedido, null, 2));
 
 
     } catch (error) {
 
-        // Manejo básico de errores
         mensaje.textContent = "Error: " + error.message;
 
         console.error("No se pudo registrar el pedido:", error);
